@@ -145,4 +145,18 @@ public class CustomShaderGUI : ShaderGUI
     //检查是否存在_PremultiplyAlpha属性（针对Unlit）
     bool HasPremultiplyAlpha => HasProperty("_PremultiplyAlpha");
 
+
+	//阴影模式设置
+	enum ShadowMode {
+		On, Clip, Dither, Off
+	}
+
+	ShadowMode Shadows {
+		set {//创建选项并启用相应变体
+			if (SetProperty("_Shadows", (float)value)) {
+				SetKeyword("_SHADOWS_CLIP", value == ShadowMode.Clip);
+				SetKeyword("_SHADOWS_DITHER", value == ShadowMode.Dither);
+			}
+		}
+	}
 }

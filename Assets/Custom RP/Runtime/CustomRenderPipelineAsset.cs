@@ -18,5 +18,5 @@ public class CustomRenderPipelineAsset : RenderPipelineAsset
     }
 
     [SerializeField]
-    ShadowSettings shadows = default;//初始化ShadowSettings.cs中的ShadowSettings类=null，而又给类标记[System.Serializable]，让Unity自动给shadows分配空间并保存Inspector的数值
+    ShadowSettings shadows = default;//初始化ShadowSettings.cs中的ShadowSettings类=null，注意ShadowSettings类中需要显示在Inspector中的属性也要作标记[System.Serializable]
 }

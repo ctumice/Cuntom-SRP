@@ -5,6 +5,7 @@
 
 #include "../ShaderLibrary/Common.hlsl"
 #include "../ShaderLibrary/Surface.hlsl"
+#include "../ShaderLibrary/Shadows.hlsl"
 #include "../ShaderLibrary/Light.hlsl"
 #include "../ShaderLibrary/BRDF.hlsl"
 #include "../ShaderLibrary/Lighting.hlsl"
@@ -65,11 +66,14 @@ float4 LitPassFragment(Varyings input):SV_TARGET{
     // base.rgb = normalize(input.normalWS);//显示世界法线
 
     Surface surface;
+    surface.position = input.positionWS;
     surface.normal = normalize(input.normalWS);
     surface.viewDirection = normalize(_WorldSpaceCameraPos - input.positionWS);
+    surface.depth = -TransformWorldToView(input.positionWS).z;//注意相机射线方向是-z方向，需要取负号
     surface.color = base.rgb;
     surface.metallic = UNITY_ACCESS_INSTANCED_PROP(UnityPerMaterial, _Metallic);
     surface.smoothness = UNITY_ACCESS_INSTANCED_PROP(UnityPerMaterial,_Smoothness);
+    surface.dither = InterleavedGradientNoise(input.positionCS.xy, 0);//根据屏幕空间的xy生成抖动值，注意SV_POSITION的语义声明后，Unity会自动将positionCS从裁剪空间转化为屏幕空间
     surface.alpha = base.a;
     #if defined(_PREMULTIPLY_ALPHA)//是否启用预乘Alpha
         BRDF brdf = GetBRDF(surface,true);
@@ -77,6 +81,7 @@ float4 LitPassFragment(Varyings input):SV_TARGET{
         BRDF brdf = GetBRDF(surface,false);
     #endif
     float3 color = GetLighting(surface,brdf);
+    // return float4(surface.dither.xxx,1);
     return float4(color,surface.alpha);
 }
 

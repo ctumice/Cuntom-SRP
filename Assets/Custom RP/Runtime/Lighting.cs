@@ -40,19 +40,21 @@ public class Lighting
 
     const int maxDirLightCount = 4;
 
-	static int
+	static int//将Shader中的属性用Id替代，把属性传给gpu时直接传id和数据，shader即可得到赋值的属性
         dirLightCountId = Shader.PropertyToID("_DirectionalLightCount"),
 		dirLightColorsId = Shader.PropertyToID("_DirectionalLightColors"),
-		dirLightDirectionsId = Shader.PropertyToID("_DirectionalLightDirections");
+		dirLightDirectionsId = Shader.PropertyToID("_DirectionalLightDirections"),
+        dirLightShadowDataId = Shader.PropertyToID("_DirectionalLightShadowData");
 
     static Vector4[]
 		dirLightColors = new Vector4[maxDirLightCount],
-		dirLightDirections = new Vector4[maxDirLightCount];
+		dirLightDirections = new Vector4[maxDirLightCount],
+		dirLightShadowData = new Vector4[maxDirLightCount];
 
 	void SetupDirectionalLight (int index,ref VisibleLight visibleLight) {//VisibleLight结构体庞大，应传递引用
         dirLightColors[index] = visibleLight.finalColor;
         dirLightDirections[index] = -visibleLight.localToWorldMatrix.GetColumn(2);//该矩阵的第三列是光的前向向量，需要的是指向光源的方向用于后续计算，故取负号
-        shadows.ReserveDirectionalShadows(visibleLight.light, index);//获取方向光信息保存阴影
+        dirLightShadowData[index] = shadows.ReserveDirectionalShadows(visibleLight.light, index);//获取方向光信息保存阴影
     }
 
     /// <summary>
@@ -81,6 +83,7 @@ public class Lighting
         buffer.SetGlobalInt(dirLightCountId, dirLightCount);
 		buffer.SetGlobalVectorArray(dirLightColorsId, dirLightColors);
 		buffer.SetGlobalVectorArray(dirLightDirectionsId, dirLightDirections);
+        buffer.SetGlobalVectorArray(dirLightShadowDataId, dirLightShadowData);
 
     }
 
